@@ -1,0 +1,170 @@
+{
+  "case-01.pdf": {
+    "layout": 0,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Alpine Foundry",
+      "number": "AL-3728",
+      "date": "2026-03-12",
+      "currency": "USD",
+      "subtotal": "315.00",
+      "tax": "31.50",
+      "total": "346.50"
+    },
+    "sha256": "6b385ca7ac57a439ea039a9553591a80503aecdc5a10cd563e4f31b4829c88cf"
+  },
+  "case-02.jpg": {
+    "layout": 1,
+    "fields": {
+      "kind": "receipt",
+      "issuer": "Summit Retail",
+      "number": "SM-8825",
+      "date": "2026-05-27",
+      "currency": "EUR",
+      "subtotal": "87.40",
+      "tax": "8.74",
+      "total": "96.14"
+    },
+    "sha256": "84c32f30cba5fe360cd6d20a64d40fe6af3bf787278ff8607754fba0ec627b2f"
+  },
+  "case-03.png": {
+    "layout": 2,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Meridian Print",
+      "number": "MP-5634",
+      "date": "2026-07-10",
+      "currency": "GBP",
+      "subtotal": "240.00",
+      "tax": "48.00",
+      "total": "288.00"
+    },
+    "sha256": "6e6ea64474e7941e33240de5decff48a8a893c149fc5d5d99b78fe7e8769be44"
+  },
+  "case-04.jpg": {
+    "layout": 0,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Amber Freight",
+      "number": "AF-9462",
+      "date": "2026-08-18",
+      "currency": "CAD",
+      "subtotal": "680.00",
+      "tax": "34.00",
+      "total": "714.00"
+    },
+    "sha256": "5918b9dd0334f746c5189e49883c2cc8db6b5b1c6ec1147d025a050f4bd635f3"
+  },
+  "case-05.pdf": {
+    "layout": 1,
+    "fields": {
+      "kind": "receipt",
+      "issuer": "Pine Mart",
+      "number": "PM-4329",
+      "date": "2026-01-22",
+      "currency": "USD",
+      "subtotal": "15.90",
+      "tax": "1.59",
+      "total": "17.49"
+    },
+    "sha256": "e829c68ab676577c659005b2a75bbb1f1f4eb33abc7b75bb127abf3ba88ae97d"
+  },
+  "case-06.png": {
+    "layout": 2,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Beacon Glass",
+      "number": "BG-6205",
+      "date": "2026-09-25",
+      "currency": "EUR",
+      "subtotal": "99.50",
+      "tax": "19.90",
+      "total": "119.40"
+    },
+    "sha256": "f313abb6217fc871df337af72aa120412cd4a8d74fa9a99f4ff52f8d467281e8"
+  },
+  "case-07.png": {
+    "layout": 0,
+    "fields": {
+      "kind": "receipt",
+      "issuer": "River Station",
+      "number": "RS-3576",
+      "date": "2026-06-14",
+      "currency": "GBP",
+      "subtotal": "30.00",
+      "tax": "6.00",
+      "total": "36.00"
+    },
+    "sha256": "fb9a969d8ab15a140c5ff33c81ecf57901765f5b0119e0c7be05e93eba070f39"
+  },
+  "case-08.jpg": {
+    "layout": 1,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Quartz Mills",
+      "number": "QM-2796",
+      "date": "2026-02-17",
+      "currency": "USD",
+      "subtotal": "4200.00",
+      "tax": "0.00",
+      "total": "4200.00"
+    },
+    "sha256": "2a8ddb40f014426dbaf788e783ac080255d37d8b211dca355903cc3d18e11d80"
+  },
+  "case-09.pdf": {
+    "layout": 2,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Juniper Labs",
+      "number": "JL-2538",
+      "date": "2026-10-09",
+      "currency": "EUR",
+      "subtotal": "178.25",
+      "tax": "35.65",
+      "total": "213.90"
+    },
+    "sha256": "3311c3fc69dfedb49a79c87088bf33a4effeceebcb8691f31d3c8b49b33749a7"
+  },
+  "case-10.png": {
+    "layout": 0,
+    "fields": {
+      "kind": "receipt",
+      "issuer": "Bay Coffee",
+      "number": "BC-8425",
+      "date": "2026-11-07",
+      "currency": "CAD",
+      "subtotal": "20.00",
+      "tax": "2.60",
+      "total": "22.60"
+    },
+    "sha256": "1a4398ff919e3cf10badb0b5cde0056b7b30f3250b56cb52b8728c4f572b3d66"
+  },
+  "case-11.jpg": {
+    "layout": 1,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Clear Paper",
+      "number": "CP-7623",
+      "date": "2026-04-13",
+      "currency": "GBP",
+      "subtotal": "140.00",
+      "tax": "14.00",
+      "total": "154.00"
+    },
+    "sha256": "ff3bbc00e48ebb73d1fbdd433c56ecdc1a326f164cbf931012d6e0686d97eaec"
+  },
+  "case-12.pdf": {
+    "layout": 2,
+    "fields": {
+      "kind": "invoice",
+      "issuer": "Hazel Parts",
+      "number": "HP-4827",
+      "date": "2026-12-16",
+      "currency": "USD",
+      "subtotal": "965.30",
+      "tax": "96.53",
+      "total": "1061.83"
+    },
+    "sha256": "b83cc7347126fff49da4af46dfe969e6805768ca944c5304af87f2c35519379e"
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocumentOps · BLACKWALL</title>
+<link rel="stylesheet" href="/web/style.css"><script src="/web/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path fill="#f05661" d="M2 5h8v22H2zM13 5h17l-5 10H13zm0 13h12l5 9H13z"/></svg> BLACKWALL</div><span class="product">DocumentOps</span><span class="local">Local OCR</span><button hidden id="lock">Lock</button></div></header>
+<main class="wrap">
+<form id="login"><small>DOCUMENTOPS &nbsp; / &nbsp; LOCAL WORKSPACE</small><h1>Review documents</h1>
+<p>Compare invoices and receipts with the original page before exporting approved records.</p>
+<label>Operator key<input id="key" type="password" required autocomplete="off"></label>
+<button class="primary">Unlock workspace</button></form>
+<section id="desk" hidden>
+<div class="bar"><div><small>ACCOUNTS PAYABLE &nbsp; / &nbsp; INTAKE</small><h1>Document review</h1></div>
+<div class="actions"><button id="reload" aria-label="Refresh queue">↻ Refresh</button><button class="primary" id="upload">＋ Upload file</button><input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" hidden></div></div>
+<div id="layout">
+<aside>
+<div class="card">
+<div class="title">Inbox <span id="count"></span></div>
+<label class="filter"><select id="filter" aria-label="Filter inbox"><option value="">All documents</option><option value="review">Needs review</option><option value="ready">Ready to verify</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+<div id="queue"></div></div>
+<div class="card exports"><div class="title">Export <span id="approved"></span></div>
+<div id="formats"><button>XLSX</button><button>CSV</button><button>JSON</button></div></div>
+</aside>
+<div class="card" id="empty"><h2>Start with a document</h2><p>Upload a PDF, PNG or JPEG up to 5 MiB. For a walkthrough, choose a synthetic file from the examples folder.</p></div>
+<section class="card" id="reader" hidden>
+<div class="title">Source page <div class="controls"><button id="prev" aria-label="Previous page">‹</button><span id="page"></span><button id="next" aria-label="Next page">›</button><button id="zoom">Zoom</button></div></div>
+<div id="canvas"><img alt="Raster of selected document" id="scan"></div>
+<details><summary>Recognized text &amp; confidence</summary><pre id="raw"></pre></details></section>
+<form class="card" id="review" hidden>
+<div class="title">Extracted fields <span id="badge"></span></div>
+<div class="pad"><div id="notice"></div><fieldset id="fields"></fieldset>
+<div id="decision"><label>Reviewer key<input id="secret" autocomplete="off" type="password" required placeholder="Required to decide"></label>
+<div class="actions"><button value="rejected">Reject</button><button value="approved" class="primary">Approve record</button></div></div>
+<details><summary>History &amp; original fields</summary><pre id="history"></pre></details></div>
+</form></div>
+<footer>PDF · JPEG · PNG &nbsp; / &nbsp; 5 MiB per file <span>Review required before export</span></footer>
+</section>
+<div id="message" role="status" hidden></div>
+</main></body></html>

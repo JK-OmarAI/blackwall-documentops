@@ -1,0 +1,9 @@
+*
+!main.py
+!extract.py
+!worker.py
+!output.py
+!store.py
+!web/
+!web/**
+!requirements.txt

@@ -1,0 +1,40 @@
+name: blackwall-documentops
+services:
+  api:
+    build: .
+    read_only: true
+    tmpfs: [/tmp:size=128m]
+    mem_limit: 2g
+    pids_limit: 160
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      OPS_KEY: ${OPS_KEY:?run scripts/setup.py}
+      APPROVAL_KEY: ${APPROVAL_KEY:?run scripts/setup.py}
+    ports: ["127.0.0.1:8180:8000"]
+    volumes:
+      - data:/var/lib/documentops
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 4s
+      timeout: 5s
+      retries: 20
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.45.7
+    profiles: [automation]
+    ports: ["127.0.0.1:8181:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_SECURE_COOKIE: "false"
+      WEBHOOK_URL: http://localhost:8181/
+    volumes:
+      - workflows:/home/node/.n8n
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  data:
+  workflows:

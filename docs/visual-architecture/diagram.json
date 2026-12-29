@@ -1,0 +1,197 @@
+{
+  "title": "BLACKWALL DocumentOps",
+  "visibility": "Public",
+  "context": "SYNTHETIC DEMO",
+  "summary": "Every export requires a reviewer. The optional audit handoff runs only on explicit request.",
+  "references": {
+    "1": "n8n/intake.json",
+    "2": "main.py",
+    "3": "worker.py",
+    "4": "extract.py",
+    "5": "store.py",
+    "6": "output.py",
+    "7": "scripts/send_audit.py"
+  },
+  "flow": [
+    {
+      "icon": "mail",
+      "label": "Intake",
+      "detail": "File or webhook",
+      "sources": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "icon": "book",
+      "label": "Local OCR",
+      "detail": "Render pages",
+      "sources": [
+        "3"
+      ]
+    },
+    {
+      "icon": "sliders",
+      "label": "Validate",
+      "detail": "Fields and totals",
+      "sources": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "icon": "shield",
+      "label": "Approve",
+      "detail": "Export records",
+      "sources": [
+        "2",
+        "5",
+        "6"
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "icon": "flow",
+      "label": "Replay",
+      "detail": "Reuse record",
+      "sources": [
+        "2",
+        "5"
+      ],
+      "parent": 0,
+      "condition": "Same file"
+    },
+    {
+      "icon": "lock",
+      "label": "Stop",
+      "detail": "Retry later",
+      "sources": [
+        "2"
+      ],
+      "parent": 1,
+      "condition": "Timeout"
+    },
+    {
+      "icon": "review",
+      "label": "Review",
+      "detail": "Fix or reject",
+      "sources": [
+        "4",
+        "5"
+      ],
+      "parent": 2,
+      "condition": "Mismatch"
+    },
+    {
+      "icon": "lock",
+      "label": "Hold",
+      "detail": "No export",
+      "sources": [
+        "5",
+        "6"
+      ],
+      "parent": 3,
+      "condition": "No approval"
+    }
+  ],
+  "routes": [],
+  "architecture": [
+    {
+      "name": "Intake path",
+      "nodes": [
+        {
+          "icon": "mail",
+          "label": "UI or n8n",
+          "detail": "Authenticated file",
+          "sources": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "icon": "book",
+          "label": "OCR worker",
+          "detail": "Pixels to text",
+          "sources": [
+            "3"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "SQLite",
+          "detail": "Pages and fields",
+          "sources": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "note": "File hashes catch replays. SQLite enforces unique references."
+    },
+    {
+      "name": "Decision path",
+      "nodes": [
+        {
+          "icon": "review",
+          "label": "Reviewer",
+          "detail": "Separate key",
+          "sources": [
+            "2"
+          ]
+        },
+        {
+          "icon": "sliders",
+          "label": "Recheck",
+          "detail": "Validate edits",
+          "sources": [
+            "4",
+            "5"
+          ]
+        },
+        {
+          "icon": "shield",
+          "label": "Release",
+          "detail": "CSV, Excel, JSON",
+          "sources": [
+            "6"
+          ]
+        }
+      ],
+      "note": "Smart Invoice Audit runs separately on request."
+    }
+  ],
+  "social": {
+    "icon": "book",
+    "title": [
+      "From scans",
+      "to records"
+    ],
+    "items": [
+      {
+        "icon": "book",
+        "label": "Read locally",
+        "detail": "Scan PDFs and images.",
+        "sources": [
+          "3"
+        ]
+      },
+      {
+        "icon": "sliders",
+        "label": "Check the math",
+        "detail": "Flag incorrect totals.",
+        "sources": [
+          "4"
+        ]
+      },
+      {
+        "icon": "shield",
+        "label": "Review before export",
+        "detail": "Export approved rows.",
+        "sources": [
+          "6"
+        ]
+      }
+    ]
+  }
+}

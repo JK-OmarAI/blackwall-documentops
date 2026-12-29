@@ -1,0 +1,9 @@
+{
+  "vendor_id":"VEND-001", "po_number":"PO-2026-101",
+  "vendor_tax_id":"US-EIN-123456789", "due_date":"2026-12-15",
+  "line_items":[
+    {"description":"Synthetic compute","sku":"CLOUD-COMPUTE","quantity":10,"unit_price":120.00},
+    {"description":"Synthetic storage","sku":"CLOUD-STORAGE","quantity":5,"unit_price":100.00}
+  ],
+  "bank_details":{"account_number":"US-BANK-99887711","routing_number":"021000021"}
+}

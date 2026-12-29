@@ -1,0 +1,23 @@
+{
+  "files": 12,
+  "correct_fields": 95,
+  "possible": 96,
+  "exact_documents": 11,
+  "flagged": 1,
+  "by_field": {
+    "kind": 12,
+    "issuer": 12,
+    "number": 12,
+    "date": 12,
+    "currency": 12,
+    "subtotal": 12,
+    "tax": 12,
+    "total": 11
+  },
+  "incorrect_predictions": {
+    "case-02.jpg": {
+      "total": ""
+    }
+  },
+  "parser_sha256": "d80c89fb9af337a4f358953b200a2c87ad0bcb3a1c83d533636dd612c6ab47fa"
+}
