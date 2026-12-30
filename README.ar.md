@@ -65,6 +65,9 @@ python -m evaluation.score
 
 استخدم `examples/auditable.pdf` مع بيانات المورد المطابقة. الاعتماد يسمح بتصدير الحقول التي راجعها الموظف، وقرار التدقيق المحاسبي مستقل. نفّذ `python scripts/audit_demo.py --audit-root ../smart-invoice-audit-pipeline` مع النسخة المراجعة الموثوقة من المشروع الثاني. الاختبار محلي بمفاتيح مؤقتة. يحاكي موافقة المراجع ويتحقق من تصدير ثلاثة تنسيقات. سجّل فاتورة اصطناعية بقيمة 1,850 دولارًا مرة واحدة رغم إعادة الإرسال، ورفض اختلاف المورد وتغيير تاريخ الاستحقاق. لا توجد مدفوعات.
 
-![مسار المراجعة والتصدير والتدقيق](docs/visual-architecture/handoff.png)
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/handoff-mobile.png">
+  <img src="docs/visual-architecture/handoff.png" alt="مسار المراجعة والتصدير والتدقيق">
+</picture>
 
 [الرسم القابل للتحرير](docs/visual-architecture/handoff.svg)

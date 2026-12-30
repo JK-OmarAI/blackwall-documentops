@@ -82,6 +82,9 @@ Built by JK · BLACKWALL Standards v1.1.0. The two web fonts have their OFL noti
 
 Use `examples/auditable.pdf` with the matching supplier on the paired mock. Approval unlocks reviewed exports. Sending to the auditor is separate and explicit. The synthetic USD 1,850 invoice created one record across two submissions. An issuer mismatch was refused. The reviewer action in the video is scripted.
 
-![Two independent outcomes after reviewer approval](docs/visual-architecture/handoff.png)
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/handoff-mobile.png">
+  <img src="docs/visual-architecture/handoff.png" alt="Two independent outcomes after reviewer approval">
+</picture>
 
 [Editable workflow](docs/visual-architecture/handoff.svg) · [Code references](docs/visual-architecture/SOURCES.md)
