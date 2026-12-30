@@ -95,8 +95,19 @@ def audit_payload(item, extra):
             raise ValueError
     except ValueError:
         raise HTTPException(422, "Invalid due date") from None
+    if issues(f) or Decimal(f["total"]) <= 0:
+        raise HTTPException(409, "Verify the stored invoice")
+    subtotal = Decimal(0)
+    for line in extra.line_items:
+        price = Decimal(str(line.unit_price))
+        if price != price.quantize(Decimal("0.01")) or not line.description.strip():
+            raise HTTPException(422, "Verify the supplemental line")
+        subtotal += price * line.quantity
+    if subtotal != Decimal(f["subtotal"]):
+        raise HTTPException(422, "Supplemental lines do not match the approved subtotal")
     return dict(
         **extra.model_dump(),
+        issuer=f["issuer"],
         invoice_number=f["number"],
         invoice_date=f["date"],
         currency=f["currency"],

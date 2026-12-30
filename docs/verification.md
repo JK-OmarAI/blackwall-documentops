@@ -17,9 +17,9 @@ Twelve synthetic documents across three layouts, four PDF, four PNG and four JPE
 
 ## Evidence and repeatability
 
-- [Tests](../tests) cover all three formats, multi-page blanks, bad input, payload limits, authentication, errors, duplicate races, a competing final decision, corrected identity collision, export round trips, audit preparation, workflow configuration and SQLite backup restoration. Local Python 3.11 run with `python -m pytest -q` passed 24 cases. Starlette emitted one deprecation warning about the test HTTP client.
+- [Tests](../tests) cover all three formats, multi-page blanks, bad input, payload limits, authentication, errors, duplicate races, a competing final decision, corrected identity collision, export round trips, audit preparation, workflow configuration and SQLite backup restoration. Baseline Python 3.11 run with `python -m pytest -q` passed 24 cases. Starlette emitted one deprecation warning about the test HTTP client.
 - Isolated n8n 2.45.7 imported and executed the workflow with temporary credentials and loopback networking. A wrong key returned 403. A valid PDF returned 200 twice with a common ID, replay false then true.
-- An isolated copy of Smart Invoice Audit at `16234e4cb69fa5901ce72d85dbc4075362fce580` used its real HTTP endpoint and an in-memory demo database. The approved synthetic compute invoice plus sample enrichment returned 201, then 200 with a duplicate indication. No production ERP was involved.
+- Historical transport test only. The example issuer and supplier did not match. An isolated copy of Smart Invoice Audit at `16234e4cb69fa5901ce72d85dbc4075362fce580` used its real HTTP endpoint and an in-memory demo database. The approved synthetic compute invoice plus sample enrichment returned 201, then 200 with a duplicate indication. No production ERP was involved.
 - [Browser recording](demo.mp4) shows rejection, PDF upload, inspection, approval and export. The downloaded workbook contained one approved record for 1850.00. Desktop and mobile captures use synthetic records. [CI](../.github/workflows/ci.yml) builds the non-root container and tests PDF intake and replay on a fresh disposable volume.
 
 ## Operational boundaries
@@ -30,3 +30,18 @@ Twelve synthetic documents across three layouts, four PDF, four PNG and four JPE
 - CSV and spreadsheet fields are restricted to validated patterns and safe leading characters. Ignore suspicious input and compare all extracted fields visually. Only accept verified supplemental bank data in the separate local audit step.
 - The image parser accepts PNG/JPEG only. Pillow 13.0.0 has advisory GHSA-rr9w-vmjp-9cg9 concerning ImageMath integer division and modulo. This pipeline neither uses those operations nor accepts TIFF. Track upstream fixes. Package metadata checks do not cover every system library, native codec or supply-chain risk.
 - For rollback, stop writes, keep the named volume, and snapshot it offline including SQLite sidecars. Restore a consistent snapshot into an isolated volume with the matching Git revision. Verify health, record counts and replay before resuming. Reconcile intervening transactions before any switch. Never restore over new work. The recovery test exercises SQLite backup and reopen, not a production cutover.
+
+## Paired review trial
+
+On Windows, DocumentOps tests moved from 24 to 32 passing cases with the same TestClient deprecation warning. Smart Invoice Audit passed seven offline suites before and after. The previous adapter accepted the wrong supplier pairing. The new reviewed route rejected it with HTTP 422 and no entry. Seven invalid response variants now stop the adapter. Run [the isolated test](integration.md#repeat-the-isolated-trial) to repeat the following checks.
+
+| Check | Observed |
+|---|---|
+| Duplicate PDF | One document ID |
+| Export or handoff before approval | 409 |
+| Operator alone attempts approval | 403 |
+| Scripted approval and exports | JSON and CSV matched eight fields, Excel contained one row with USD 1,850 |
+| Approved invoice plus checked enrichment | 201, valid math, PO match, AUTO_APPROVED |
+| Exact replay then changed due date | 200 then 409, one ledger record |
+
+[Recording](audit-demo.mp4) uses Chrome and the local HTTP services. No funds or external notifications. This tests one synthetic happy path and selected failures, without a production ERP or fresh real n8n deployment.

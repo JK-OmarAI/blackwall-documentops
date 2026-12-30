@@ -31,7 +31,23 @@ def send(ref, extra, api_port=8180, erp_port=3002):
         extra,
         {"X-Ops-Key": os.environ["OPS_KEY"], "X-Approval-Key": os.environ["APPROVAL_KEY"]},
     )
-    return post(erp_port, "/api/audit", payload, {"X-ERP-API-Key": os.environ["ERP_API_KEY"]})
+    status, receipt = post(
+        erp_port, "/api/audit/documentops", payload, {"X-ERP-API-Key": os.environ["ERP_API_KEY"]}
+    )
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("invoice_number") != payload["invoice_number"].upper()
+        or receipt.get("is_duplicate") is not (status == 200)
+        or receipt.get("currency") != payload["currency"]
+        or receipt.get("total_amount") != payload["total_amount"]
+        or receipt.get("math_valid") is not True
+        or type(receipt.get("po_matched")) is not bool
+        or receipt.get("decision")
+        not in ("AUTO_APPROVED", "REJECTED_FRAUD_ALERT", "MANUAL_AUDIT_REQUIRED")
+        or (receipt["decision"] == "AUTO_APPROVED" and not receipt["po_matched"])
+    ):
+        raise SystemExit("Unverified audit receipt. Reconcile before retrying.")
+    return status, receipt
 
 
 if __name__ == "__main__":
