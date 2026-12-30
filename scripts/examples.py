@@ -7,6 +7,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 base = Path(__file__).resolve().parents[1] / "examples"
 for stub, issuer, ref, cost, kind in [
+    ("auditable", "Acme Cloud Infrastructure Inc", "INV-2026-002", "1850.00", "Invoice"),
     ("compute", "Orbit Systems", "INV-2026-001", "1850.00", "Invoice"),
     ("freight", "Northline Cargo", "NC-8752", "1860.00", "Invoice"),
     ("counter", "Paper Mill", "PM-1287", "1850.00", "Receipt"),
@@ -41,7 +42,7 @@ for stub, issuer, ref, cost, kind in [
     c.setFont("Helvetica", 11)
     c.drawString(36, 46, "SYNTHETIC DOCUMENT   /   NOT FOR PAYMENT")
     c.save()
-    if stub != "compute":
+    if stub not in {"compute", "auditable"}:
         pdf = pdfium.PdfDocument(file)
         page = pdf[0]
         bitmap = page.render(scale=2.5)

@@ -58,3 +58,16 @@ python -m evaluation.score
 [صور الاعتماد والموبايل](docs/gallery.md)
 
 يحتفظ التطبيق بصور الصفحات والنصوص والقرارات في قاعدة محلية غير مشفرة على مستوى التطبيق. لا تعرض المنافذ للإنترنت. قبل أي استخدام فعلي يلزم تحديد سياسات الحذف والتشفير والصلاحيات الفردية واختبار عينة ممثلة ومصرح بها.
+
+## تدقيق الفاتورة بعد المراجعة
+
+[الفيديو المحلي](docs/audit-demo.mp4) · [خطوات التشغيل](docs/integration.md#smart-invoice-audit) · [نتائج الاختبار](docs/verification.md#paired-review-trial)
+
+استخدم `examples/auditable.pdf` مع بيانات المورد المطابقة. الاعتماد يسمح بتصدير الحقول التي راجعها الموظف، وقرار التدقيق المحاسبي مستقل. نفّذ `python scripts/audit_demo.py --audit-root ../smart-invoice-audit-pipeline` مع النسخة المراجعة الموثوقة من المشروع الثاني. الاختبار محلي بمفاتيح مؤقتة. يحاكي موافقة المراجع ويتحقق من تصدير ثلاثة تنسيقات. سجّل فاتورة اصطناعية بقيمة 1,850 دولارًا مرة واحدة رغم إعادة الإرسال، ورفض اختلاف المورد وتغيير تاريخ الاستحقاق. لا توجد مدفوعات.
+
+<picture>
+  <source media="(max-width: 950px)" srcset="docs/visual-architecture/handoff-mobile.png">
+  <img src="docs/visual-architecture/handoff.png" alt="مسار المراجعة والتصدير والتدقيق">
+</picture>
+
+[الرسم القابل للتحرير](docs/visual-architecture/handoff.svg)

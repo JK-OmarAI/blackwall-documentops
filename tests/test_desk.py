@@ -223,3 +223,42 @@ def test_fail_closed(monkeypatch):
     with pytest.raises(RuntimeError):
         with TestClient(main.app):
             pass
+
+
+def test_approved_issuer_and_erp_precision(desk):
+    c, auth = desk
+    ref = seed()
+    decide(c, auth, ref, GOOD)
+    url = "/documents/" + ref + "/audit-payload"
+    extra = json.loads((EX / "enrichment.json").read_bytes())
+    assert c.post(url, headers=auth, json=extra).json()["issuer"] == GOOD["issuer"]
+    for bad in [120.001, 120.01]:
+        extra["line_items"][0]["unit_price"] = bad
+        assert c.post(url, headers=auth, json=extra).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"invoice_number": "OTHER"},
+        {"po_matched": False},
+        {"is_duplicate": True},
+        {"math_valid": False},
+        {"currency": "EUR"},
+        {"total_amount": 1851},
+        {"decision": "PAID"},
+    ],
+)
+def test_unverified_audit_receipt_stops(monkeypatch, change):
+    from scripts import send_audit
+
+    for name in ("OPS_KEY", "APPROVAL_KEY", "ERP_API_KEY"):
+        monkeypatch.setenv(name, secrets.token_hex(32))
+    values = dict(invoice_number="INV-TEST", currency="USD", total_amount=1850)
+    receipt = dict(
+        values, decision="AUTO_APPROVED", is_duplicate=False, math_valid=True, po_matched=True
+    )
+    replies = iter([(200, values), (201, {**receipt, **change})])
+    monkeypatch.setattr(send_audit, "post", lambda *_: next(replies))
+    with pytest.raises(SystemExit, match="Unverified"):
+        send_audit.send("a" * 32, {})

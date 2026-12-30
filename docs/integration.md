@@ -39,10 +39,28 @@ On 401/403 check credentials. On 413, 415 or 422 check file limits, type and fie
 
 ## Smart Invoice Audit
 
-Use an isolated instance of [the existing project](https://github.com/JK-OmarAI/smart-invoice-audit-pipeline/tree/16234e4cb69fa5901ce72d85dbc4075362fce580). The optional adapter targets loopback only. After approving `compute.pdf`, use its ID from the intake receipt or queue. Set `OPS_KEY`, `APPROVAL_KEY` and the sandbox `ERP_API_KEY` in the shell, then run
+Use the paired review version of [Smart Invoice Audit](https://github.com/JK-OmarAI/smart-invoice-audit-pipeline) with POST `/api/audit/documentops`. Earlier builds lack the issuer check. Upgrade the mock first. This demo uses HTTP directly and does not need n8n or Docker.
+
+### Repeat the isolated trial
+
+Install the DocumentOps test requirements including the local OCR prerequisites in the README and use Node 22.13+ (tested on 24). From this repository run the following with a trusted, reviewed Smart Invoice Audit checkout. This launches code from that directory.
+
+```sh
+python scripts/audit_demo.py --audit-root ../smart-invoice-audit-pipeline
+```
+
+The script binds both processes to loopback on ephemeral ports, creates fresh keys, uses a temporary review database and in-memory mock ledger, and closes its own services. It compares eight fields against a fixed synthetic truth before exercising a **scripted reviewer**. It checks pre-approval blocks, operator denial, an identical upload, three exports, a supplier mismatch, a successful PO match, replay and a changed due date. No key needs to be set. See the [browser recording](audit-demo.mp4). Its last two screens are an evidence view of the actual HTTP receipts and ledger count, separate from the product UI.
+
+### Interactive review
+
+1. Use only a trusted local DocumentOps at 8180 and the paired mock. In separate shells configure each service with its own keys. Set `OPS_KEY`, `APPROVAL_KEY` and `ERP_API_KEY` together only in the adapter shell. Keep reviewer credentials out of n8n.
+2. Upload [auditable.pdf](../examples/auditable.pdf), check the issuer, totals and all other fields, and approve. Copy the ID from the intake receipt. Extracted data can now be exported. Export means a reviewer accepted the extraction. Accounting may still flag or reject the invoice.
+3. Independently verify vendor, tax ID, PO, due date, lines and bank details. [enrichment.json](../examples/enrichment.json) belongs only to this synthetic Acme fixture. `compute.pdf` is a different vendor. Run once.
 
 ```sh
 python scripts/send_audit.py DOCUMENT_ID examples/enrichment.json --send --erp-port 3002
 ```
 
-The adapter builds the payload locally and posts to `/api/audit` using `X-ERP-API-Key`. No automatic retries, redirects or external host. Only status and decision are printed. Supply verified vendor, PO, due date, lines and bank data independently. The fixture is purely synthetic and fits only the sample. DocumentOps neither infers bank data nor writes enrichment to SQLite. The separate auditor owns line reconciliation, anomaly and PO decisions, including any configured side effects. Never use a live ERP for this demo.
+Only the reviewed issuer and invoice fields come from the desk. It does not persist enrichment. Line amounts must reconcile in cents. The adapter checks the returned invoice, total, currency, duplicate flag, arithmetic and decision consistency. The mock checks the issuer against its own vendor name after case and space normalization. This is a consistency check, not proof of legal identity or a signed approval. The mock trusts authenticated callers and older routes retain their original scope. Restrict all endpoints to the synthetic lab.
+
+A 201 creates a decision, which may still require manual audit. A 200 reuses one. Investigate 409 conflicts and 422 mismatches against the original. For missing or malformed replies, reconcile the ledger before retrying. No fallback route, redirects or automatic retries. Rolling back either checkout requires pausing the adapter. Keep existing records and do not pair the old unchecked adapter with live data.
