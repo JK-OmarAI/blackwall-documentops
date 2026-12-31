@@ -1,5 +1,6 @@
 """Disposable, offline rasterizer and OCR. stdin bytes, stdout JSON."""
 
+import array
 import base64
 import io
 import json
@@ -9,6 +10,28 @@ from contextlib import redirect_stdout
 from PIL import Image, ImageOps
 
 Image.MAX_IMAGE_PIXELS = 12_000_000
+
+
+def _scale_16bit(frame, trns):
+    if frame.mode == "I":
+        lo, hi = frame.getextrema()
+        if lo < 0 or hi > 65535:
+            raise ValueError
+    scaled = frame.point(lambda p: p * (255 / 65535), "L").convert("RGBA")
+    if isinstance(trns, int):
+        if frame.mode == "I":
+            vals = array.array("i")
+            vals.frombytes(frame.tobytes())
+        else:
+            vals = array.array("H")
+            vals.frombytes(frame.tobytes())
+            if (frame.mode == "I;16B" and sys.byteorder == "little") or (
+                frame.mode == "I;16L" and sys.byteorder == "big"
+            ):
+                vals.byteswap()
+        alpha = bytes(0 if v == trns else 255 for v in vals)
+        scaled.putalpha(Image.frombytes("L", frame.size, alpha))
+    return scaled
 
 
 def pages(raw):
@@ -37,7 +60,12 @@ def pages(raw):
                 or max(w, h) > 6 * min(w, h)
             ):
                 raise ValueError
-            frame = ImageOps.exif_transpose(img).convert("RGBA")
+            frame = ImageOps.exif_transpose(img)
+            if frame.mode.startswith("I;16") or frame.mode == "I":
+                # Direct RGBA conversion clamps 16-bit values >= 255 to white; scale cleanly.
+                frame = _scale_16bit(frame, img.info.get("transparency"))
+            else:
+                frame = frame.convert("RGBA")
             white = Image.new("RGB", frame.size, "white")
             white.paste(frame, mask=frame.getchannel("A"))
             white.thumbnail((1800, 1800))

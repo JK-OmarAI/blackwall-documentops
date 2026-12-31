@@ -16,6 +16,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 import main
 import store
+import worker
 from extract import extract, issues
 
 EX = Path(__file__).resolve().parents[1] / "examples"
@@ -262,3 +263,50 @@ def test_unverified_audit_receipt_stops(monkeypatch, change):
     monkeypatch.setattr(send_audit, "post", lambda *_: next(replies))
     with pytest.raises(SystemExit, match="Unverified"):
         send_audit.send("a" * 32, {})
+
+
+def test_16bit_grayscale_png_preserves_tonal_range_and_exact_trns(desk):
+    c, _ = desk
+    img = Image.new("I;16", (120, 120), 60000)
+    for y in range(20, 50):
+        for x in range(20, 50):
+            img.putpixel((x, y), 8000)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    raw_16bit = buf.getvalue()
+
+    rendered = list(worker.pages(raw_16bit))
+    assert len(rendered) == 1 and rendered[0].mode == "RGB"
+    assert rendered[0].getpixel((5, 5))[0] >= 225 and rendered[0].getpixel((35, 35))[0] <= 40
+
+    # EXIF Orientation 6 (90 deg CW) must preserve 16-bit ink and rotate cleanly.
+    exif = Image.Exif()
+    exif[274] = 6
+    buf_exif = io.BytesIO()
+    img.save(buf_exif, format="PNG", exif=exif)
+    rotated = list(worker.pages(buf_exif.getvalue()))[0]
+    assert rotated.getpixel((5, 5))[0] >= 225 and rotated.getpixel((85, 35))[0] <= 40
+
+    # Exact 16-bit tRNS transparency must not erase adjacent 16-bit shades in the same 8-bit bucket.
+    trns_img = Image.new("I;16", (100, 100), 60000)
+    trns_img.putpixel((10, 10), 0)
+    trns_img.putpixel((20, 20), 1)
+    buf_trns = io.BytesIO()
+    trns_img.save(buf_trns, format="PNG", transparency=0)
+    trns_out = list(worker.pages(buf_trns.getvalue()))[0]
+    assert trns_out.getpixel((10, 10)) == (255, 255, 255)
+    assert trns_out.getpixel((20, 20)) == (0, 0, 0)
+
+    # Signed 32-bit mode I outside 0..65535 must fail closed rather than silently mis-scaling.
+    bad_i = Image.new("I", (40, 40), -5)
+    with pytest.raises(ValueError):
+        worker._scale_16bit(bad_i, None)
+    high_i = Image.new("I", (40, 40), 70000)
+    with pytest.raises(ValueError):
+        worker._scale_16bit(high_i, None)
+
+    # Negative checks: truncated and >12 MP oversized 16-bit PNGs must still fail closed (422).
+    assert submit(c, raw_16bit[:48]).status_code == 422
+    big = io.BytesIO()
+    Image.new("I;16", (4001, 3000), 65535).save(big, format="PNG")
+    assert submit(c, big.getvalue()).status_code == 422
